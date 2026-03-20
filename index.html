@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Monitor</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<header>
+  <h1>Finance Monitor</h1>
+  <p>Clarity, pressure, assets, action.</p>
+  <div id="date"></div>
+</header>
+
+<section id="dashboard">
+  <div class="card">Cash: <span id="cash">-</span></div>
+  <div class="card">Inflow: <span id="inflow">-</span></div>
+  <div class="card">Outflow: <span id="outflow">-</span></div>
+  <div class="card">Pressure: <span id="pressure">-</span></div>
+  <div class="card">Due Soon: <span id="dueSoon">0</span></div>
+  <div class="card">Action Today: <span id="actionToday">No</span></div>
+</section>
+
+<nav>
+  <button onclick="showTab('snapshot')">Snapshot</button>
+  <button onclick="showTab('obligations')">Obligations</button>
+  <button onclick="showTab('assets')">Assets</button>
+  <button onclick="showTab('actions')">Actions</button>
+</nav>
+
+<!-- SNAPSHOT -->
+<section id="snapshot" class="tab">
+  <h2>Financial Snapshot</h2>
+  <input type="number" id="snapCash" placeholder="Available Cash">
+  <input type="number" id="snapInflow" placeholder="Upcoming Inflow">
+  <input type="number" id="snapOutflow" placeholder="Upcoming Outflow">
+  <input type="number" id="snapDays" placeholder="Days Until Payday">
+  <select id="snapPressure">
+    <option>Low</option>
+    <option>Medium</option>
+    <option>High</option>
+    <option>Critical</option>
+  </select>
+  <textarea id="snapNotes" placeholder="Notes"></textarea>
+  <button onclick="saveSnapshot()">Save Snapshot</button>
+</section>
+
+<!-- OBLIGATIONS -->
+<section id="obligations" class="tab hidden">
+  <h2>Obligations</h2>
+  <input id="oblTitle" placeholder="Title">
+  <input id="oblAmount" type="number" placeholder="Amount">
+  <input id="oblDate" type="date">
+  <select id="oblStatus">
+    <option>Upcoming</option>
+    <option>Paid</option>
+    <option>Overdue</option>
+  </select>
+  <button onclick="addObligation()">Add</button>
+  <ul id="oblList"></ul>
+</section>
+
+<!-- ASSETS -->
+<section id="assets" class="tab hidden">
+  <h2>Assets</h2>
+  <input id="assetTitle" placeholder="Asset Title">
+  <select id="assetStage">
+    <option>Idea</option>
+    <option>In Progress</option>
+    <option>Built</option>
+    <option>Packaged</option>
+    <option>Monetizing</option>
+  </select>
+  <textarea id="assetNotes"></textarea>
+  <button onclick="addAsset()">Add</button>
+  <ul id="assetList"></ul>
+</section>
+
+<!-- ACTIONS -->
+<section id="actions" class="tab hidden">
+  <h2>Daily Action</h2>
+  <input id="actionTitle" placeholder="Action">
+  <select id="actionMomentum">
+    <option>Negative</option>
+    <option>Neutral</option>
+    <option>Positive</option>
+    <option>Major Progress</option>
+  </select>
+  <textarea id="actionNotes"></textarea>
+  <button onclick="addAction()">Log Action</button>
+  <ul id="actionList"></ul>
+</section>
+
+<footer>
+  <button onclick="exportData()">Export JSON</button>
+  <input type="file" onchange="importData(event)">
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
