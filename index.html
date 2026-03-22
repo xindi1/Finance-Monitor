@@ -1,105 +1,447 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Finance Monitor</title>
-<link rel="stylesheet" href="styles.css">
-<link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>Finance Monitor</title>
+  <meta name="theme-color" content="#0e1726" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-text">
+        <p class="eyebrow">Financial Command Deck</p>
+        <h1>Finance Monitor</h1>
+        <p class="subtitle">Clarity, pressure, assets, action.</p>
+      </div>
+      <div class="date-chip" id="currentDate"></div>
+    </header>
 
-<header>
-  <h1>Finance Monitor</h1>
-  <p>Clarity, pressure, assets, action.</p>
-  <div id="date"></div>
-</header>
+    <main class="main-content">
+      <!-- Dashboard -->
+      <section class="panel hero-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Today</h2>
+            <p class="panel-subtitle">What is financially true right now.</p>
+          </div>
+        </div>
 
-<section id="dashboard">
-  <div class="card">Cash: <span id="cash">-</span></div>
-  <div class="card">Inflow: <span id="inflow">-</span></div>
-  <div class="card">Outflow: <span id="outflow">-</span></div>
-  <div class="card">Pressure: <span id="pressure">-</span></div>
-  <div class="card">Due Soon: <span id="dueSoon">0</span></div>
-  <div class="card">Action Today: <span id="actionToday">No</span></div>
-</section>
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-label">Available Cash</span>
+            <strong class="summary-value" id="summaryCash">$0</strong>
+          </article>
 
-<nav>
-  <button onclick="showTab('snapshot')">Snapshot</button>
-  <button onclick="showTab('obligations')">Obligations</button>
-  <button onclick="showTab('assets')">Assets</button>
-  <button onclick="showTab('actions')">Actions</button>
-</nav>
+          <article class="summary-card">
+            <span class="summary-label">Next Inflow</span>
+            <strong class="summary-value" id="summaryInflow">$0</strong>
+          </article>
 
-<!-- SNAPSHOT -->
-<section id="snapshot" class="tab">
-  <h2>Financial Snapshot</h2>
-  <input type="number" id="snapCash" placeholder="Available Cash">
-  <input type="number" id="snapInflow" placeholder="Upcoming Inflow">
-  <input type="number" id="snapOutflow" placeholder="Upcoming Outflow">
-  <input type="number" id="snapDays" placeholder="Days Until Payday">
-  <select id="snapPressure">
-    <option>Low</option>
-    <option>Medium</option>
-    <option>High</option>
-    <option>Critical</option>
-  </select>
-  <textarea id="snapNotes" placeholder="Notes"></textarea>
-  <button onclick="saveSnapshot()">Save Snapshot</button>
-</section>
+          <article class="summary-card">
+            <span class="summary-label">Next Outflow</span>
+            <strong class="summary-value" id="summaryOutflow">$0</strong>
+          </article>
 
-<!-- OBLIGATIONS -->
-<section id="obligations" class="tab hidden">
-  <h2>Obligations</h2>
-  <input id="oblTitle" placeholder="Title">
-  <input id="oblAmount" type="number" placeholder="Amount">
-  <input id="oblDate" type="date">
-  <select id="oblStatus">
-    <option>Upcoming</option>
-    <option>Paid</option>
-    <option>Overdue</option>
-  </select>
-  <button onclick="addObligation()">Add</button>
-  <ul id="oblList"></ul>
-</section>
+          <article class="summary-card">
+            <span class="summary-label">Pressure Level</span>
+            <strong class="summary-value pressure-badge" id="summaryPressure">—</strong>
+          </article>
 
-<!-- ASSETS -->
-<section id="assets" class="tab hidden">
-  <h2>Assets</h2>
-  <input id="assetTitle" placeholder="Asset Title">
-  <select id="assetStage">
-    <option>Idea</option>
-    <option>In Progress</option>
-    <option>Built</option>
-    <option>Packaged</option>
-    <option>Monetizing</option>
-  </select>
-  <textarea id="assetNotes"></textarea>
-  <button onclick="addAsset()">Add</button>
-  <ul id="assetList"></ul>
-</section>
+          <article class="summary-card">
+            <span class="summary-label">Obligations Due Soon</span>
+            <strong class="summary-value" id="summaryDueSoon">0</strong>
+          </article>
 
-<!-- ACTIONS -->
-<section id="actions" class="tab hidden">
-  <h2>Daily Action</h2>
-  <input id="actionTitle" placeholder="Action">
-  <select id="actionMomentum">
-    <option>Negative</option>
-    <option>Neutral</option>
-    <option>Positive</option>
-    <option>Major Progress</option>
-  </select>
-  <textarea id="actionNotes"></textarea>
-  <button onclick="addAction()">Log Action</button>
-  <ul id="actionList"></ul>
-</section>
+          <article class="summary-card">
+            <span class="summary-label">Today's Action Logged</span>
+            <strong class="summary-value" id="summaryActionToday">No</strong>
+          </article>
 
-<footer>
-  <button onclick="exportData()">Export JSON</button>
-  <input type="file" onchange="importData(event)">
-</footer>
+          <article class="summary-card">
+            <span class="summary-label">Assets in Progress</span>
+            <strong class="summary-value" id="summaryAssetCount">0</strong>
+          </article>
 
-<script src="app.js"></script>
+          <article class="summary-card">
+            <span class="summary-label">Actions This Week</span>
+            <strong class="summary-value" id="summaryWeekActions">0</strong>
+          </article>
+        </div>
+
+        <div class="today-strip" id="todayStrip"></div>
+      </section>
+
+      <!-- Nav -->
+      <nav class="tabbar" aria-label="Main navigation">
+        <button class="tab-btn active" data-tab="snapshot">Snapshot</button>
+        <button class="tab-btn" data-tab="obligations">Obligations</button>
+        <button class="tab-btn" data-tab="assets">Assets</button>
+        <button class="tab-btn" data-tab="actions">Actions</button>
+      </nav>
+
+      <!-- Snapshot -->
+      <section class="panel tab-panel active" id="tab-snapshot">
+        <div class="panel-header">
+          <div>
+            <h2>Financial Snapshot</h2>
+            <p class="panel-subtitle">Cash, inflow, outflow, and near-term pressure.</p>
+          </div>
+        </div>
+
+        <form id="snapshotForm" class="form-grid">
+          <div class="field">
+            <label for="snapshotDate">Date</label>
+            <input type="date" id="snapshotDate" required />
+          </div>
+
+          <div class="field">
+            <label for="availableCash">Current Available Cash</label>
+            <input type="number" id="availableCash" inputmode="decimal" step="0.01" placeholder="0.00" required />
+          </div>
+
+          <div class="field">
+            <label for="upcomingInflow">Upcoming Inflow</label>
+            <input type="number" id="upcomingInflow" inputmode="decimal" step="0.01" placeholder="0.00" />
+          </div>
+
+          <div class="field">
+            <label for="upcomingOutflow">Upcoming Outflow</label>
+            <input type="number" id="upcomingOutflow" inputmode="decimal" step="0.01" placeholder="0.00" />
+          </div>
+
+          <div class="field">
+            <label for="daysUntilPayday">Days Until Payday</label>
+            <input type="number" id="daysUntilPayday" inputmode="numeric" min="0" placeholder="0" />
+          </div>
+
+          <div class="field">
+            <label for="pressureLevel">Financial Pressure Level</label>
+            <select id="pressureLevel">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label for="snapshotNotes">Notes</label>
+            <textarea id="snapshotNotes" rows="4" placeholder="What feels true right now?"></textarea>
+          </div>
+
+          <div class="form-actions field-full">
+            <button type="submit" class="btn btn-primary">Save Snapshot</button>
+          </div>
+        </form>
+
+        <div class="subsection">
+          <div class="subsection-header">
+            <h3>Snapshot History</h3>
+            <div class="inline-controls">
+              <label class="sr-only" for="snapshotSort">Sort snapshots</label>
+              <select id="snapshotSort">
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+          </div>
+          <div id="snapshotHistory" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- Obligations -->
+      <section class="panel tab-panel" id="tab-obligations">
+        <div class="panel-header">
+          <div>
+            <h2>Obligations</h2>
+            <p class="panel-subtitle">Fixed pressure, recurring obligations, due-date awareness.</p>
+          </div>
+        </div>
+
+        <form id="obligationForm" class="form-grid">
+          <input type="hidden" id="obligationId" />
+
+          <div class="field">
+            <label for="obligationTitle">Title</label>
+            <input type="text" id="obligationTitle" placeholder="Rent, credit card, groceries..." required />
+          </div>
+
+          <div class="field">
+            <label for="obligationCategory">Category</label>
+            <select id="obligationCategory">
+              <option value="Housing">Housing</option>
+              <option value="Debt">Debt</option>
+              <option value="Food">Food</option>
+              <option value="Dog / Animal">Dog / Animal</option>
+              <option value="Therapy">Therapy</option>
+              <option value="Subscription">Subscription</option>
+              <option value="Transportation">Transportation</option>
+              <option value="Health">Health</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="obligationAmount">Amount</label>
+            <input type="number" id="obligationAmount" inputmode="decimal" step="0.01" placeholder="0.00" required />
+          </div>
+
+          <div class="field">
+            <label for="obligationDueDate">Due Date</label>
+            <input type="date" id="obligationDueDate" required />
+          </div>
+
+          <div class="field">
+            <label for="obligationStatus">Status</label>
+            <select id="obligationStatus">
+              <option value="Upcoming">Upcoming</option>
+              <option value="Paid">Paid</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label for="obligationNotes">Notes</label>
+            <textarea id="obligationNotes" rows="3" placeholder="Any timing, pressure, or context."></textarea>
+          </div>
+
+          <div class="form-actions field-full">
+            <button type="submit" class="btn btn-primary">Save Obligation</button>
+            <button type="button" class="btn btn-secondary" id="cancelObligationEdit">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="subsection">
+          <div class="subsection-header">
+            <h3>Manage Obligations</h3>
+            <div class="inline-controls">
+              <select id="obligationStatusFilter">
+                <option value="All">All Statuses</option>
+                <option value="Upcoming">Upcoming</option>
+                <option value="Paid">Paid</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+              <select id="obligationSort">
+                <option value="due">Due Date</option>
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+          </div>
+          <div id="obligationsList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- Assets -->
+      <section class="panel tab-panel" id="tab-assets">
+        <div class="panel-header">
+          <div>
+            <h2>Assets in Progress</h2>
+            <p class="panel-subtitle">What you are building that can compound over time.</p>
+          </div>
+        </div>
+
+        <form id="assetForm" class="form-grid">
+          <input type="hidden" id="assetId" />
+
+          <div class="field">
+            <label for="assetTitle">Asset Title</label>
+            <input type="text" id="assetTitle" placeholder="Tool, manuscript, inventory, consulting idea..." required />
+          </div>
+
+          <div class="field">
+            <label for="assetCategory">Asset Category</label>
+            <select id="assetCategory">
+              <option value="Digital Tool">Digital Tool</option>
+              <option value="Writing / Publishing">Writing / Publishing</option>
+              <option value="Collectible">Collectible</option>
+              <option value="Business Idea">Business Idea</option>
+              <option value="Consulting / Work Product">Consulting / Work Product</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="assetStage">Stage</label>
+            <select id="assetStage">
+              <option value="Idea">Idea</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Built">Built</option>
+              <option value="Packaged">Packaged</option>
+              <option value="Monetizing">Monetizing</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="assetUpdated">Last Updated</label>
+            <input type="date" id="assetUpdated" required />
+          </div>
+
+          <div class="field field-full">
+            <label for="assetNotes">Notes</label>
+            <textarea id="assetNotes" rows="4" placeholder="What is its current state? What matters next?"></textarea>
+          </div>
+
+          <div class="form-actions field-full">
+            <button type="submit" class="btn btn-primary">Save Asset</button>
+            <button type="button" class="btn btn-secondary" id="cancelAssetEdit">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="subsection">
+          <div class="subsection-header">
+            <h3>Track Asset Buildout</h3>
+            <div class="inline-controls">
+              <select id="assetCategoryFilter">
+                <option value="All">All Categories</option>
+                <option value="Digital Tool">Digital Tool</option>
+                <option value="Writing / Publishing">Writing / Publishing</option>
+                <option value="Collectible">Collectible</option>
+                <option value="Business Idea">Business Idea</option>
+                <option value="Consulting / Work Product">Consulting / Work Product</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="assetStageFilter">
+                <option value="All">All Stages</option>
+                <option value="Idea">Idea</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Built">Built</option>
+                <option value="Packaged">Packaged</option>
+                <option value="Monetizing">Monetizing</option>
+              </select>
+              <select id="assetSort">
+                <option value="updated">Last Updated</option>
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+          </div>
+          <div id="assetsList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <section class="panel tab-panel" id="tab-actions">
+        <div class="panel-header">
+          <div>
+            <h2>Daily Financial Action</h2>
+            <p class="panel-subtitle">One meaningful action per day compounds clarity and momentum.</p>
+          </div>
+        </div>
+
+        <form id="actionForm" class="form-grid">
+          <input type="hidden" id="actionId" />
+
+          <div class="field">
+            <label for="actionDate">Date</label>
+            <input type="date" id="actionDate" required />
+          </div>
+
+          <div class="field">
+            <label for="actionTime">Time</label>
+            <input type="time" id="actionTime" />
+          </div>
+
+          <div class="field field-full">
+            <label for="actionTitle">Action Title</label>
+            <input type="text" id="actionTitle" placeholder="Built new PWA, reviewed payment timing, listed item for sale..." required />
+          </div>
+
+          <div class="field">
+            <label for="actionCategory">Category</label>
+            <select id="actionCategory">
+              <option value="Admin">Admin</option>
+              <option value="Debt">Debt</option>
+              <option value="Asset Building">Asset Building</option>
+              <option value="Inventory / Cataloging">Inventory / Cataloging</option>
+              <option value="Selling">Selling</option>
+              <option value="Research">Research</option>
+              <option value="Career / Work">Career / Work</option>
+              <option value="Planning">Planning</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="actionMomentum">Momentum Effect</label>
+            <select id="actionMomentum">
+              <option value="Negative">Negative</option>
+              <option value="Neutral">Neutral</option>
+              <option value="Positive">Positive</option>
+              <option value="Major Progress">Major Progress</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label for="actionNotes">Notes</label>
+            <textarea id="actionNotes" rows="4" placeholder="What moved? What got clearer?"></textarea>
+          </div>
+
+          <div class="form-actions field-full">
+            <button type="submit" class="btn btn-primary">Save Action</button>
+            <button type="button" class="btn btn-secondary" id="cancelActionEdit">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="subsection">
+          <div class="subsection-header">
+            <h3>Action History</h3>
+            <div class="inline-controls">
+              <select id="actionCategoryFilter">
+                <option value="All">All Categories</option>
+                <option value="Admin">Admin</option>
+                <option value="Debt">Debt</option>
+                <option value="Asset Building">Asset Building</option>
+                <option value="Inventory / Cataloging">Inventory / Cataloging</option>
+                <option value="Selling">Selling</option>
+                <option value="Research">Research</option>
+                <option value="Career / Work">Career / Work</option>
+                <option value="Planning">Planning</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="actionMomentumFilter">
+                <option value="All">All Momentum</option>
+                <option value="Negative">Negative</option>
+                <option value="Neutral">Neutral</option>
+                <option value="Positive">Positive</option>
+                <option value="Major Progress">Major Progress</option>
+              </select>
+              <select id="actionSort">
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+          </div>
+          <div id="actionsList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- Data -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Data</h2>
+            <p class="panel-subtitle">Export or restore your local finance monitor.</p>
+          </div>
+        </div>
+
+        <div class="data-actions">
+          <button class="btn btn-primary" id="exportBtn">Export JSON</button>
+          <label class="btn btn-secondary file-label">
+            Import JSON
+            <input type="file" id="importInput" accept="application/json" />
+          </label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
